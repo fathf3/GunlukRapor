@@ -1,20 +1,21 @@
 import { NextResponse } from "next/server";
-import { AUTH_COOKIE, authToken } from "@/lib/auth";
+import { AUTH_COOKIE, checkCredentials, expectedToken, usernameRequired } from "@/lib/auth";
 
-/** Giriş: { password } */
+/** Giriş: { username?, password } */
 export async function POST(req: Request) {
-  const password = process.env.APP_PASSWORD;
-  if (!password) return NextResponse.json({ ok: true });
+  const token = await expectedToken();
+  if (token === null) return NextResponse.json({ ok: true });
 
-  const body = (await req.json().catch(() => ({}))) as { password?: unknown };
-  if (typeof body.password !== "string" || body.password !== password) {
+  const body = (await req.json().catch(() => ({}))) as { username?: unknown; password?: unknown };
+  if (!checkCredentials(body.username, body.password)) {
     // Kaba kuvvet denemelerini yavaşlat.
     await new Promise((r) => setTimeout(r, 700));
-    return NextResponse.json({ error: "Şifre yanlış" }, { status: 401 });
+    const error = usernameRequired() ? "Kullanıcı adı veya şifre yanlış" : "Şifre yanlış";
+    return NextResponse.json({ error }, { status: 401 });
   }
 
   const res = NextResponse.json({ ok: true });
-  res.cookies.set(AUTH_COOKIE, await authToken(password), {
+  res.cookies.set(AUTH_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

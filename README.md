@@ -45,7 +45,8 @@ npm install
 npm run dev
 ```
 
-Tarayıcıda http://localhost:3000 adresini aç.
+Tarayıcıda http://localhost:3000 adresini aç. Yerelde de giriş istemek için proje klasörüne
+`.env.local` dosyası oluşturup `APP_USERNAME` ve `APP_PASSWORD` değerlerini yaz (bu dosya git'e girmez).
 
 ## Vercel'de yayınlama
 
@@ -71,10 +72,15 @@ git push -u origin main
 Projede **Storage** sekmesi → **Create Database** → **Neon** (Serverless Postgres) → ücretsiz plan →
 **Create** → projeye bağla (**Connect Project**). `DATABASE_URL` otomatik eklenir.
 
-### 4. Şifre koy (önerilir)
+### 4. Giriş bilgilerini ekle (önerilir)
 
-**Settings → Environment Variables** → `APP_PASSWORD` = istediğin şifre.
-Şifre tanımlanınca site açılışta şifre ister; giriş bir yıl hatırlanır.
+**Settings → Environment Variables** bölümüne iki değişken ekle:
+
+- `APP_USERNAME` = kullanıcı adın
+- `APP_PASSWORD` = şifren
+
+Tanımlanınca site açılışta kullanıcı adı ve şifre ister; giriş bir yıl hatırlanır.
+Giriş bilgilerini asla koda, `README`'ye ya da `.env.example`'a yazma — bu dosyalar GitHub'a gider.
 
 ### 5. Yeniden deploy et
 
@@ -90,7 +96,8 @@ Veritabanı ve şifre adımları aynıdır.
 | Değişken | Açıklama |
 | --- | --- |
 | `DATABASE_URL` | Postgres bağlantı adresi. Neon bağlanınca otomatik gelir (`POSTGRES_URL` de kabul edilir). |
-| `APP_PASSWORD` | Tanımlanırsa tüm sayfalar ve API şifre ister. |
+| `APP_PASSWORD` | Tanımlanırsa tüm sayfalar ve API giriş ister. |
+| `APP_USERNAME` | İsteğe bağlı. Tanımlanırsa giriş ekranı kullanıcı adı da sorar (büyük/küçük harf duyarsız). |
 | `APP_TZ` | Raporlarda “bugün” için saat dilimi. Varsayılan `Europe/Istanbul`. |
 
 ## Nasıl çalışır?

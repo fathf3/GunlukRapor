@@ -5,8 +5,12 @@ import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "./primitives";
 
-export function LoginForm() {
+const inputCls =
+  "h-11 w-full rounded-xl border border-line bg-page/60 px-3 outline-none transition-colors focus:border-accent";
+
+export function LoginForm({ needsUsername }: { needsUsername: boolean }) {
   const params = useSearchParams();
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -18,7 +22,7 @@ export function LoginForm() {
     const res = await fetch("/api/auth", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ username, password }),
     }).catch(() => null);
     if (res?.ok) {
       const next = params.get("next");
@@ -30,6 +34,8 @@ export function LoginForm() {
     setPending(false);
   }
 
+  const ready = password && (!needsUsername || username.trim());
+
   return (
     <div className="mx-auto mt-12 max-w-sm">
       <div className="mb-6 flex flex-col items-center gap-3 text-center">
@@ -37,18 +43,37 @@ export function LoginForm() {
           <Lock className="size-5" />
         </span>
         <h1 className="text-xl font-semibold">Günlük Takip</h1>
-        <p className="text-sm text-ink-2">Devam etmek için şifreni gir.</p>
+        <p className="text-sm text-ink-2">
+          Devam etmek için {needsUsername ? "kullanıcı adını ve şifreni" : "şifreni"} gir.
+        </p>
       </div>
       <form onSubmit={submit} className="space-y-3 rounded-2xl border border-line bg-surface p-5">
+        {needsUsername && (
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-medium">Kullanıcı adı</span>
+            <input
+              name="username"
+              autoFocus
+              autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className={inputCls}
+            />
+          </label>
+        )}
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium">Şifre</span>
           <input
             type="password"
-            autoFocus
+            name="password"
+            autoFocus={!needsUsername}
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="h-11 w-full rounded-xl border border-line bg-page/60 px-3 outline-none transition-colors focus:border-accent"
+            className={inputCls}
           />
         </label>
         {error && (
@@ -56,7 +81,7 @@ export function LoginForm() {
             {error}
           </p>
         )}
-        <Button variant="primary" type="submit" className="w-full" disabled={pending || !password}>
+        <Button variant="primary" type="submit" className="w-full" disabled={pending || !ready}>
           {pending ? "Kontrol ediliyor…" : "Giriş yap"}
         </Button>
       </form>
